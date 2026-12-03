@@ -272,6 +272,7 @@ class _CESummaryState extends State<CESummaryFrame> {
                         {
                            // Not waiting here.. 
                            setState(() => appState.peqAllocsLoading = true );
+                           setState(() => appState.gotUserPeqs = false );
                            widget.updateCallback();
                         }),
                         c, c, c, c, c ]] );

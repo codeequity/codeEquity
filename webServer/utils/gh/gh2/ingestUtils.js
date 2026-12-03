@@ -15,7 +15,10 @@ var locked = [];
 
 function unlockCards( cardId ) {
     for( let i = 0; i < locked.length; i++ ) {
-	if( locked[i] == cardId ) { locked.splice( i, 1 ); }
+	if( locked[i] == cardId ) {
+	    console.log( cardId, "unlocked" );
+	    locked.splice( i, 1 );
+	}
     }
 }
 
@@ -289,12 +292,15 @@ async function resolve( authData, ghLinks, pd, issue, doNotTrack, rebase ) {
 	}
 	assert( locs !== -1 );
 
+	// NOTE that if fromCard, links colId are forced to -1.  UserCard must carry the col data.
+	//      In rare cases, GH never processes the moveCard request (part of makeProjCard), meaning userCard will not have colId.
+	//      This will result in reporting a peq for col:-1, which is an error.
 	// About to remove user's card.  Before doing so, get the column info, since that does not come in the move notice.
 	// The column info will be in links, which are available during card:move
 	let userCard = await ghV2.getCard( authData, links[i].hostCardId );
 	links[i].hostColumnId   = userCard.columnId   != config.GH_NO_STATUS ? userCard.columnId   : links[i].hostColumnId;
 	links[i].hostColumnName = userCard.columnName != config.GH_NO_STATUS ? userCard.columnName : links[i].hostColumnName;
-	
+
 	// Remove card user just created.  Create new issue and card, relink.  Leave it in 'no status' for subsequent card:move to manage.
 	ghV2.removeCard( authData, pd.projectId, links[i].hostCardId); 
 
@@ -481,8 +487,10 @@ async function processNewPEQ( authData, ghLinks, pd, issue, link, specials ) {
 	}
 	specials.columnId = pd.columnId;
 
+	// when fromCard, colName is set to config.EMPTY, pd.columnId is set to -1, so all columnIds at this point are --- or -1.
+	// orig linkage is added below based on orig.  this would be links[1] during resolve.
 	// At this point, if create-edit preceeded label, may be in create when card is built in no-status, meaning no column data.
-	// console.log( authData.who, "PNP: fromCard.  ColId", pd.columnId, colName, pd.peqValue );
+	// console.log( authData.who, "XXX PNP: fromCard.  ColId", orig.hostColumnId, pd.columnId, colName, pd.peqValue );
     }
     else {
 	// console.log( authData.who, "PNP: fromLabelIssue", pd.issueName, colName, peqHumanLabelName, pd.repoName );

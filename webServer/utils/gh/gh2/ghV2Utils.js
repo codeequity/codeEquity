@@ -561,7 +561,7 @@ async function cardIssue( authData, pid, issDat ) {
 	    .then( ret => {
 		if( !utils.validField( ret.data, "addProjectV2ItemById" )) { console.log( "Not seeing card data?", ret );  }	    
 		issueData[2] = ret.data.addProjectV2ItemById.item.id;
-		console.log( authData.who, " .. issue added to project, pv2ItemId:", issueData[2] );
+		console.log( authData.who, "  - issue added to project, pv2ItemId:", issueData[2] );
 	    });
     }
     catch( e ) { issueData = await ghUtils.errorHandler( "cardIssue", e, cardIssue, authData, pid, issDat ); }
@@ -611,10 +611,58 @@ async function createIssue( authData, repoNode, pid, issue ) {
     }
 
     if( pid !== -1 ) { issueData = await cardIssue( authData, pid, issueData ); }
-    console.log( authData.who, " .. issue created, issueData:", issueData );
+    console.log( authData.who, "  - issue created, issueData:", issueData );
 
     return issueData;
 }
+
+/*
+// XXX GH not yet ready.
+// planningStatuses are attached to repos, not projects.  This makes sense from an issue point of view.  These can be synced so that if
+// an issue in 1 project is moved to a new status, like in progress, GH will make the same move in all projects viewing that repo.
+// Can create issue directly in a planning status, but can not do so in any other column in a project.  Bah.  This does not make sense.
+// This means columns in a project do not all have the same status.
+async function createCardedIssue( authData, repoNode, pids, issue, colId ) {
+    let issueData = [-1,-1,-1]; // contentId, num, cardId
+
+    assert( typeof issue.title !== 'undefined', "Error.  createIssue requires a title." );
+    if( !utils.validField( issue, "body" ))       { issue.body = ""; }
+    if( !utils.validField( issue, "labels" ))     { issue.labels = []; }
+    if( !utils.validField( issue, "assignees" ))  { issue.assignees = []; }
+    if( !utils.validField( issue, "milestone" ))  { issue.milestone = null; }
+
+    console.log( authData.who, "Create issue", repoNode, pids, colId, issue.title );
+    
+    // assignees, labels are lists of IDs, not full labels.
+    issue.labels    = issue.labels.map(    lab  => Object.keys( lab  ).length > 0 ? lab.id  : lab );
+    issue.assignees = issue.assignees.map( assn => Object.keys( assn ).length > 0 ? assn.id : assn );
+
+    let query = `mutation( $repo:ID!, $title:String!, $body:String, $labels:[ID!], $assg:[ID!], $mile:ID, $cid:ID!, $pid:[ID!])
+                    { createIssue( input:{ repositoryId: $repo, title: $title, body: $body, labelIds: $labels, assigneeIds: $assg, milestoneId: $mile, statusId: $cid, projectV2Ids: $pid }) 
+                    {clientMutationId, issue{id, number}}}`;
+    // issue { id number url status { id name }}
+
+    let variables = {"repo": repoNode, "title": issue.title, "body": issue.body, "labels": issue.labels, "mile": issue.milestone, "assg": issue.assignees, "cid": colId, "pid": pids };
+    let queryJ    = JSON.stringify({ query, variables });
+
+    try {
+	await ghUtils.postGH( authData.pat, config.GQL_ENDPOINT, queryJ, "createIssue", true )
+	    .then( ret => {
+		issueData[0] = ret.data.createIssue.issue.id;
+		issueData[1] = ret.data.createIssue.issue.number;
+	    });
+    }
+    catch( e ) {
+	if( e.status == 422 ) { console.log( authData.who, "WARNING. Issue not created.", issue, e.errors ); }
+	issueData = await ghUtils.errorHandler( "createCardedIssue", e, createCardedIssue, authData, repoNode, pids, issue, colId );
+    }
+
+    console.log( authData.who, "  - issue created, issueData:", issueData );
+
+    return issueData;
+}
+*/
+
 
 // get unusual faceplate info
 async function getIssue( authData, issueId ) {
@@ -972,7 +1020,7 @@ async function createLabel( authData, repoNode, name, color, desc ) {
 		    }
 		}
 		else {
-		    // console.log( authData.who, " .. label added to repo, pv2ItemId:", ret.data.createLabel.label.id ); 
+		    // console.log( authData.who, "  - label added to repo, pv2ItemId:", ret.data.createLabel.label.id ); 
 		    label = ret.data.createLabel.label;
 		}
 	    });
@@ -1428,7 +1476,7 @@ async function clearColumn( authData, newValue ) {
 //    Note: cardId, i.e. pv2 item nodeId PVTI_*, is unique per ghProject, and has a content pointer, which points to a single, shared issue id (i.e. I_*).
 async function getCard( authData, cardId ) {
     let retVal = {};
-    if( cardId === -1 ) { console.log( authData.who, "getCard didn't provide id", cardId ); return retVal; }
+    if( cardId === -1 ) { console.log( authData.who, "getCard requires a card id", cardId ); return retVal; }
 
     let query = `query( $id:ID!, $fName: String! ) {
                    node( id: $id ) {
@@ -1538,6 +1586,7 @@ async function moveCard( authData, pid, itemId, fieldId, value ) {
 
     // can not move directly to no status.  test utils need to handle this case.
     assert( value != config.GH_NO_STATUS ); 
+    if( value == "-1" ) { console.log( "WARNING.  Trying to move card to a column that doesn't exist." ); }
     
     let query     = `mutation( $pid:ID!, $itemId:ID!, $fieldId:ID! $value:String! ) 
                       { updateProjectV2ItemFieldValue( input:{ projectId: $pid, itemId: $itemId, fieldId: $fieldId, value: {singleSelectOptionId: $value }})  
