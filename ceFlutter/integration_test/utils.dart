@@ -417,7 +417,7 @@ Future<bool> verifyOnProjectPage( WidgetTester tester, {hasProjTitle = true, has
    if( hasProjTitle ) { expect( find.text( CEMD_PROJ_NAME ), findsOneWidget );  }
    if( hasVentTitle ) { expect( find.text( CEMD_VENT_NAME ), findsOneWidget );  }
    
-   expect( find.text( 'Approvals' ),                       findsOneWidget );  
+   expect( find.text( 'Founder Grants' ),                  findsOneWidget );  
    expect( find.text( 'PEQ Summary' ),                     findsOneWidget );  
    expect( find.text( 'Equity Plan' ),                     findsOneWidget );  
    expect( find.text( 'Collaborators' ),                   findsOneWidget );  

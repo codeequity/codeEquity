@@ -21,6 +21,7 @@ async function handler( authData, ceProjects, ghLinks, pd, action, tag, delayCou
 
     delayCount = typeof delayCount === 'undefined' ? 0 : delayCount;
 
+    authData.who += " " + authData.job;
     console.log( authData.who, "itemHandler start", authData.job );
     
     // await gh.checkRateLimit(authData);

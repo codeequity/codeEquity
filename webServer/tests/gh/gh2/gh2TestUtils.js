@@ -745,6 +745,17 @@ async function makeIssue( authData, td, title, labels ) {
 }
 
 
+/*
+// [contentId, num, cardId, title]
+async function makeCardedIssue( authData, td, title, labels, pid, colId ) {
+    let issue = await ghV2.createCardedIssue( authData, td.ghRepoId, [pid], {title: title, labels: labels}, colId );
+    issue.push( title );
+    assert( issue.length == 4 );
+    await utils.sleep( tu.MIN_DELAY );
+    return issue;
+}
+*/
+
 // NOTE this creates an uncarded issue.  Call 'createProjectCard' to situate it.
 async function blastIssue( authData, td, title, labels, assignees, specials ) {
     let wait  = typeof specials !== 'undefined' && specials.hasOwnProperty( "wait" )   ? specials.wait   : true;

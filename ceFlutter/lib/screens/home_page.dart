@@ -46,6 +46,7 @@ class _CEHomeState extends State<CEHomePage> {
    late double  overlayMaxWidth;
 
    late bool updateView;
+   late bool showApprovals;
 
    late List<String> ventIds;
    
@@ -55,7 +56,8 @@ class _CEHomeState extends State<CEHomePage> {
    void initState() {
       super.initState();
       ceProjectLoading = false;
-      updateView   = true;
+      updateView       = true;
+      showApprovals    = false;
       ventIds = [];
    }
 
@@ -334,8 +336,12 @@ class _CEHomeState extends State<CEHomePage> {
    }
 
    void _updateHost() {
-      print( "UPDATE VIEW SS" );
+      // print( "UPDATE VIEW SS" );
       setState(() => updateView = true );
+   }
+
+   void _updateShowApp( bool val ) {
+      setState(() => showApprovals = val );
    }
    
    // Keep LHS panel between 250 and 300px, no matter what.
@@ -413,11 +419,11 @@ class _CEHomeState extends State<CEHomePage> {
                Wrap( spacing: 0, children: [ Container( width: w1, height: 2.0 * appState.CELL_HEIGHT ), CircularProgressIndicator() ] ) 
                ]);
       }
-      else if( appState.showApprovals ) {
-         return CEApprovalPanel( updateHomeView: _updateHost, rhsFrameMaxWidth: rhsFrameMaxWidth, frameHeightUsed: 10 );
+      else if( showApprovals ) {
+         return CEApprovalPanel( updateHomeView: _updateHost, updateShowApp: _updateShowApp, rhsFrameMaxWidth: rhsFrameMaxWidth, frameHeightUsed: 10 );
       }
       else {
-         return CEActivityPanel( updateHomeView: _updateHost, overlayMaxWidth: overlayMaxWidth, rhsFrameMinWidth: rhsFrameMinWidth, rhsFrameMaxWidth: rhsFrameMaxWidth );
+         return CEActivityPanel( updateHomeView: _updateHost, updateShowApp: _updateShowApp, overlayMaxWidth: overlayMaxWidth, rhsFrameMinWidth: rhsFrameMinWidth, rhsFrameMaxWidth: rhsFrameMaxWidth );
       }
    }
    

@@ -135,7 +135,7 @@ class _CEProjectState extends State<CEProjectPage> {
                frameHeightUsed:        fhu );
          }
 
-         Widget getApprovalFrame() {
+         Widget getFounderFrame() {
             return CEFounderFrame(
                appContainer:           container,
                frameHeightUsed:        fhu );
@@ -179,7 +179,7 @@ class _CEProjectState extends State<CEProjectPage> {
                                     alignment: Alignment.centerLeft,
                                     child: TabBar(
                                        tabs: <Widget>[
-                                          Tab( child: makeTitleText( appState, "Approvals", w, false, 1 )),
+                                          Tab( child: makeTitleText( appState, "Founder Grants", w, false, 1 )),
                                           Tab( child: makeTitleText( appState, "PEQ Summary", w, false, 1 )),
                                           Tab( child: makeTitleText( appState, "Equity Plan", w, false, 1 )),
                                           Tab( child: makeTitleText( appState, "Collaborators", w, false, 1 )),
@@ -198,7 +198,7 @@ class _CEProjectState extends State<CEProjectPage> {
                                  Expanded(
                                     child: TabBarView(
                                        children: <Widget>[
-                                          _makeTab( () => getApprovalFrame() ),
+                                          _makeTab( () => getFounderFrame() ),
                                           _makeTab( () => getSummaryFrame() ),
                                           _makeTab( () => getEquityFrame() ),
                                           _makeTab( () => getCollaboratorsFrame() ),

@@ -20,6 +20,7 @@ import 'package:ceFlutter/models/app_state.dart';
 import 'package:ceFlutter/models/CEVenture.dart';
 import 'package:ceFlutter/models/EquityPlan.dart';
 import 'package:ceFlutter/models/CEProject.dart';
+import 'package:ceFlutter/models/PEQ.dart';
 import 'package:ceFlutter/models/HostUser.dart';
 import 'package:ceFlutter/models/Person.dart';
 import 'package:ceFlutter/models/UserDoc.dart';
@@ -31,7 +32,8 @@ class CEActivityPanel extends StatefulWidget {
    final rhsFrameMaxWidth;
    final overlayMaxWidth;
    final updateHomeView; 
-   CEActivityPanel({ Key? key, this.updateHomeView, this.rhsFrameMinWidth, this.rhsFrameMaxWidth, this.overlayMaxWidth }) : super( key: key );
+   final updateShowApp; 
+   CEActivityPanel({ Key? key, this.updateHomeView, this.updateShowApp, this.rhsFrameMinWidth, this.rhsFrameMaxWidth, this.overlayMaxWidth }) : super( key: key );
       
   @override
   _CEActivityState createState() => _CEActivityState();
@@ -46,7 +48,8 @@ class _CEActivityState extends State<CEActivityPanel> {
    late bool togglePending;
    late bool toggleDaily;  
    late bool updateView;
-
+   late bool peqsLoaded;
+   
    final ScrollController _scrollController = ScrollController();
    late UserDoc     scrollDoc;
    late Person      applicant;
@@ -65,6 +68,7 @@ class _CEActivityState extends State<CEActivityPanel> {
       togglePending  = true;   
       toggleDaily    = true;
       updateView     = true;
+      peqsLoaded     = false;
       tasks          = [];
 
       _scrollController.addListener(_onScroll);
@@ -392,14 +396,43 @@ class _CEActivityState extends State<CEActivityPanel> {
       else            { _showDoc( applicant, docType, cevId: cevId, cevName: targCEV.name, isApplicant: isApplicant ); }
     }
 
-    // XXX title
+    // XXX copy
+    Future<void> _loadPeqs() async {
+      // get all CEPS the currently logged-in user is connected to.
+      if( !appState.gotUserPeqs )
+      {
+         await updateUserPeqs( container, context, getAll: true );
+         setState(() => peqsLoaded = true );
+      }
+      
+   }
+
     Widget _makeApprovals() {
-       return _makeLink( "14 pending approvals", 2.0 * appState.MID_PAD,
-                         () {
-                            setState(() => appState.showApprovals = true );
-                            widget.updateHomeView();
-                         }
-          );
+       
+       String title = "No pending approvals.";
+       int paCount  = 0;
+       if( peqsLoaded ) {
+          Map<String, int> pend = {};
+          for( final upeqs in appState.userPeqs.values ) {
+             for( final peq in upeqs ) {
+                if( pend[ peq.id ] == null && peq.peqType == PeqType.pending ) {
+                   pend[ peq.id ] = 0;
+                   paCount++;
+                }
+             }
+          }
+          title = "Pending approvals: " + paCount.toString();
+
+          return _makeLink( title, 2.0 * appState.MID_PAD,
+                            () {
+                               widget.updateShowApp( true );
+                               widget.updateHomeView();
+                            }
+             );
+       }
+       else {
+          return _makeEntry( title, 2.0 * appState.MID_PAD, false ); 
+       }
     }
     
     List<Widget> _makeGetApplications() {
@@ -797,7 +830,7 @@ class _CEActivityState extends State<CEActivityPanel> {
 
       if( !togglePending ) {
          subTasks.add( _makeApprovals());
-         subTasks.add( _makeEntry( "2 pending invites", 2.0 * appState.MID_PAD, false ) );
+         subTasks.add( _makeEntry( "2 pending invites", 2.0 * appState.MID_PAD, false ) ); // XXX
          subTasks.addAll( _makeGetApplications() );
       }
       return subTasks;
@@ -824,6 +857,8 @@ class _CEActivityState extends State<CEActivityPanel> {
 
    Widget _makeActivityZone() {
       if( appState.loaded ) {
+         // if this is called too close to makeApprovals, scope is wrong for loadPeq setState
+         _loadPeqs();
          final w1 = widget.rhsFrameMinWidth - appState.GAP_PAD - appState.TINY_PAD;
          
          // Turn each getting started off if done
@@ -872,6 +907,8 @@ class _CEActivityState extends State<CEActivityPanel> {
       
       if( appState.verbose >= 3 ) { print( "Build Activitypage, scaffold x,y: " + appState.screenWidth.toString() + " " + appState.screenHeight.toString() ); }
 
+      if( appState.gotUserPeqs )   { peqsLoaded = true; }
+      
       return _makeActivityZone();
    }
 }

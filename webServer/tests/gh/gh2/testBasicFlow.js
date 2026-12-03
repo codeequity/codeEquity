@@ -240,6 +240,26 @@ async function checkMove( authData, testLinks, td, issueData, pid, colId, meltCa
     return await tu.settle( subTest, testStatus, checkMove, authData, testLinks, td, issueData, pid, colId, meltCard, testStatus );
 }
 
+// XXX Not supported yet
+async function testCreateCarded( authData, testLinks, td ) {
+
+    // [pass, fail, msgs]
+    let testStatus = [ 0, 0, []];
+
+    console.log( "Test create carded issue directly in col" );
+
+    await gh2tu.refreshRec( authData, td );
+    const stars      = await gh2tu.getFlatLoc( authData, td.githubOpsPID, td.githubOpsTitle, "Stars" );
+    const stripes    = await gh2tu.getFlatLoc( authData, td.githubOpsPID, td.githubOpsTitle, "Stripes" );
+
+    // 1. Create issue 
+    let meltData = await gh2tu.makeCardedIssue( authData, td, ISS_FLOW, [], stars.pid, stars.colId );
+    console.log( "Melty", meltData );
+    
+    tu.testReport( testStatus, "Test Basic flow" );
+    return testStatus;
+}
+
 async function testStepByStep( authData, testLinks, td ) {
 
     // [pass, fail, msgs]
@@ -477,6 +497,9 @@ async function runTests( authData, testLinks, td ) {
     console.log( "Basic Flow tests =================" );
 
     let testStatus = [ 0, 0, []];
+
+    // Check new API
+    // let t1 = await testCreateCarded( authData, testLinks, td );
 
     // Stop and check each step
     let t1 = await testStepByStep( authData, testLinks, td );
