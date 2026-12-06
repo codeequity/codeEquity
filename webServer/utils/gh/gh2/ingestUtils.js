@@ -307,7 +307,7 @@ async function resolve( authData, ghLinks, pd, issue, doNotTrack, rebase ) {
 	// Block further actions (like moves) on this card until splitIssue is in a good state
 	lockCard( links[i].hostCardId );
 	
-	splitIssue( authData, ghLinks, links[i], locs[0].hostUtility, pd, issue, splitTag, doNotTrack, rebase );
+	await splitIssue( authData, ghLinks, links[i], locs[0].hostUtility, pd, issue, splitTag, doNotTrack, rebase );
     }
     
     console.log( authData.who, "Resolved.", Date.now() - now );

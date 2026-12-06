@@ -620,14 +620,14 @@ Future<bool> allIngested( container, context ) async {
 }
 
 // remember, active flag is for host, not ceMD
-Future<void> updateCEPeqs( container, context, {cepId = ""} ) async {
+Future<void> updateCEPeqs( container, context, {cepId = "", force = false} ) async {
    final appState  = container.state;
    
    // Get all peqs for currently selected CEP
    String cep = cepId == "" ? appState.selectedCEProject : cepId; 
    assert( cep != "" );
    
-   if( appState.cePeqs[ cep ] == null ) {
+   if( appState.cePeqs[ cep ] == null || force ) {
       print( "building CE peq data for " + cep );
       appState.cePeqs[ cep ] =
          await fetchPEQs( context, container, '{ "Endpoint": "GetEntries", "tableName": "CEPEQs", "query": { "CEProjectId": "$cep" }}' );

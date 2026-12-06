@@ -158,6 +158,7 @@ async function demoteJob( jd ) {
 	console.log( "... empty or repeating queue, sleep" );
 	let delay = oldDelayCount > 4 ? stepCost + config.NOQ_DELAY : stepCost;
 	await utils.sleep( delay );
+	console.log( "XXX back from sleep" );
     }
     else {
 	// Have to push back at least once.  

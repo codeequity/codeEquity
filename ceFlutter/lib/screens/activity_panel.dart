@@ -802,7 +802,7 @@ class _CEActivityState extends State<CEActivityPanel> {
       assert( appState.ceUserId != "" );
       Person? cePeep = appState.cePeople[ appState.ceUserId ];
       assert( cePeep != null );
-      CEVenture cev = new CEVenture( ceVentureId: "", name: "", roles: {}, applicants: [] );
+      CEVenture cev = new CEVenture( ceVentureId: "", name: "", roles: {}, founders: [], applicants: [] );
 
       Widget expand = makeExpander( "toggleRegister", true );
       Widget shrink = makeExpander( "toggleRegister", false );

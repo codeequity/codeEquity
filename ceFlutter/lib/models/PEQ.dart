@@ -1,6 +1,7 @@
 import 'package:ceFlutter/utils/ceUtils.dart';
 
 enum PeqType   { plan, pending, grant, end } 
+enum ContrType { software, founder, end }
 
 // Legally, only CEUIDs have signed agreements.  ceHolderId is binding.  hostHolderId is just a helpful comment.
 
@@ -11,7 +12,8 @@ class PEQ {
    List<String>  hostHolderId; // assignees evenly splitting this PEQ, hostUserNames (yes, names for now not ids.  see ingest:_convert)
    String        ceGrantorId;
 
-   PeqType       peqType;      // usually from Master, sub created/inprogress, sub pending/accrued
+   PeqType       peqType;      // usually subject has plan/inprogress, sub pending/accrued
+   ContrType     contrType;    // distinguishes origination of PEQ, not class.  
    int           amount;     
    String        accrualDate;  // when accrued
    double        vestedPerc;   // as of accrual date
@@ -25,14 +27,14 @@ class PEQ {
                                // see comments in cardHandler.  grant is a set in stone peq, regardless of 'active'
 
    PEQ({ required this.id, required this.ceProjectId, required this.ceHolderId, required this.hostHolderId, required this.ceGrantorId,
-            required this.peqType, required this.amount, required this.accrualDate, required this.vestedPerc,
+            required this.peqType, required this.contrType, required this.amount, required this.accrualDate, required this.vestedPerc,
             required this.hostProjectSub, required this.hostRepoId, required this.hostIssueId, required this.hostIssueTitle,
             required this.active});
 
    dynamic toJson() => {'PEQId': id, 'CEProjectId': ceProjectId, 'CEHolderId': ceHolderId, 'HostHolderId': hostHolderId, 'CEGrantorId': ceGrantorId,
-                           'PeqType': enumToStr(peqType), 'Amount': amount, 'AccrualDate': accrualDate, 'VestedPerc': vestedPerc,
-                           'HostProjectSub': hostProjectSub, 'HostRepoId': hostRepoId, 'HostIssueId': hostIssueId,
-                              'HostIssueTitle': hostIssueTitle, 'Active': active ? "true" : "false" };
+                        'PeqType': enumToStr(peqType), 'ContrType': enumToStr( contrType), 'Amount': amount, 'AccrualDate': accrualDate, 'VestedPerc': vestedPerc,
+                        'HostProjectSub': hostProjectSub, 'HostRepoId': hostRepoId, 'HostIssueId': hostIssueId,
+                        'HostIssueTitle': hostIssueTitle, 'Active': active ? "true" : "false" };
 
    
    // No PEQ found.  return empty peq.
@@ -45,6 +47,7 @@ class PEQ {
          ceGrantorId:   "-1",
 
          peqType:       PeqType.end,
+         contrType:     ContrType.end,
          amount:        -1,
          accrualDate:   "-1",
          vestedPerc:    0.0,
@@ -75,6 +78,7 @@ class PEQ {
          ceGrantorId:   json['CEGrantorId'] ?? "",
 
          peqType:       enumFromStr<PeqType>( json['PeqType'], PeqType.values ),
+         contrType:     enumFromStr<ContrType>( json['ContrType'] ?? enumToStr( ContrType.end ), ContrType.values ),
          amount:        json['Amount'],
          accrualDate:   json['AccrualDate'],
          vestedPerc:    json['VestedPerc'],
@@ -96,6 +100,7 @@ class PEQ {
       case "hostHolderId":   this.hostHolderId = new List<String>.from( value );            break;
       case "ceGrantorId":    this.ceGrantorId = value;                                      break;
       case "peqType":        this.peqType = enumFromStr<PeqType>( value, PeqType.values );  break;
+      case "contrType":      this.contrType = enumFromStr<ContrType>( value, ContrType.values );  break;
       case "amount":         this.amount = value;                                           break;
       case "accrualDate":    this.accrualDate = value;                                      break;
       case "vestedPerc":     this.vestedPerc = value;                                       break;
@@ -118,6 +123,7 @@ class PEQ {
       res += "\n   " + amount.toString() + " PEQ, for: " + hostIssueTitle;
       // res += "\n    grantor: " + ceGrantorId;
       res += "\n    type: " + enumToStr(peqType) + ", accrued: " + accrualDate + ", vested %: " + vestedPerc.toString();
+      res += "\n    source: " + enumToStr( contrType );
       res += "\n    projectSub: " + hostProjectSub.toString() + " repoId: " + hostRepoId + ", issue: " + hostIssueId;
       // res += "\n    holder: " + ceHolderId.toString();
       res += "\n    HostholderId: " + hostHolderId.toString();

@@ -97,6 +97,9 @@ class AppState {
    late bool   userPActUpdate;  // need to upate pact list
    late String hoverChunk;      // For hover highlighting
 
+   // Founders' grant limit
+   final FGLIMIT                 = 2500000; // 50 weeks, 50k/week or 1 person-year, fixed to avoid abuse
+   
    // CE Server access
    final CESERVER_ENDPOINT       = 'http://127.0.0.1:3000/ceServer/ceMD';
    

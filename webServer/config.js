@@ -103,6 +103,10 @@ export const PEQTYPE_PEND  = "pending";
 export const PEQTYPE_GRANT = "grant";
 export const PEQTYPE_END   = "end";
 
+export const CONTRTYPE_SOFT = "software";
+export const CONTRTYPE_FG   = "founder";
+export const CONTRTYPE_END  = "end";
+
 export const PACTVERB_CONF = "confirm";
 export const PACTVERB_PROP = "propose";
 export const PACTVERB_REJ  = "reject";

@@ -5,21 +5,24 @@ import 'package:ceFlutter/models/Person.dart';
 
 enum MemberRole  { Executive, Grantor, Member, end }
 
+// Note: all access, authority to make changes comes from memberRole.  if a member is a founder of the venture, that grants no
+//       authority, simply shows that the member may be granted or possess PEQs whose contrType is founder.
 class CEVenture {
    String  ceVentureId;
    String  name;
    String? web;
    String? intro;
    final Map< String, MemberRole > roles;  // ceUID: role
+   final List<String> founders;            // cePeople that are the founders of this venture.  Optional.
    final List<String> applicants;          // CEPeople that have applied to register with this venture
 
-   CEVenture({ required this.ceVentureId, required this.name, this.web, this.intro, required this.roles, required this.applicants });
+   CEVenture({ required this.ceVentureId, required this.name, this.web, this.intro, required this.roles, required this.founders, required this.applicants });
 
    dynamic toJson() {
       final Map< String, String> sRoles = {};
       assert( roles != null );
       roles.forEach( (k,v) { sRoles[k] = enumToStr( v ); } );
-      return { 'CEVentureId': ceVentureId, 'Name': name, 'Website': web, 'Introduction': intro, 'Roles': sRoles, 'Applicants': applicants };
+      return { 'CEVentureId': ceVentureId, 'Name': name, 'Website': web, 'Introduction': intro, 'Roles': sRoles, 'Founders': founders, 'Applicants': applicants };
    }
 
    // No CEVenture found.  return empty 
@@ -30,6 +33,7 @@ class CEVenture {
          web:          "",
          intro:        "",
          roles:        {},
+         founders:     [],
          applicants:   []
          );
    }
@@ -40,6 +44,8 @@ class CEVenture {
       Map <String, MemberRole> r = {};
       if( dynamicRoles != null ) { dynamicRoles.forEach( (k,v) { r[k] = enumFromStr<MemberRole>( v, MemberRole.values ); }); }
 
+      var dynamicFound           = json['Founders'] ?? [];
+      List<String> fs            = new List<String>.from(dynamicFound);
       var dynamicApps            = json['Applicants'] ?? [];
       List<String> apps          = new List<String>.from(dynamicApps);
       
@@ -50,6 +56,7 @@ class CEVenture {
          web:           json['Website'],
          intro:         json['Introduction'],
          roles:         r,
+         founders:      fs,
          applicants:    apps
          );
    }
@@ -80,9 +87,12 @@ class CEVenture {
    void addNewCollaborator( Person applicant, String title ) {
       applicants.remove( applicant.id );
       roles[applicant.id] = title == "Founder" ? MemberRole.Executive : MemberRole.Member;
+
+      if( title == "Founder" && !founders.contains( applicant.id )) { founders.add( applicant.id ); }
    }
 
    // Peep is withdrawing.  remove roles, applications.
+   // Founder is ignored.
    // Protect loss of sole executive
    List<dynamic> drop( AppState appState, Person cePeep ) {
       bool ret = false;
@@ -127,6 +137,7 @@ class CEVenture {
       for( MapEntry<String, MemberRole> role in roles.entries ) {
          res += "   " + role.key + ": " + enumToStr( role.value );
       }
+      res += "\nFounders: " + founders.toString();
       res += "\nApplicants: " + applicants.toString();
       res += "\n";
       return res;

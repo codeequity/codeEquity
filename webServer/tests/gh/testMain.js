@@ -337,7 +337,6 @@ async function runTests() {
 
     testStatus = await runV2Tests( testStatus, flutterTest, authData, authDataX, authDataM, authDataF, td, tdX, tdM, tdF, testLinks );
 
-
     // Save dynamo data if run was successful
     if( testStatus[1] == 0 ) {
 	let subTest = await testSaveDynamo( flutterTest ); 

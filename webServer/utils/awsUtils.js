@@ -274,6 +274,8 @@ async function recordPEQ( authData, postData ) {
     let shortName = "RecordPEQ";
     postData.HostIssueTitle = postData.HostIssueTitle.replace(/[\x00-\x1F\x7F-\x9F]/g, "");   // was keeping invisible linefeeds
 
+    if( typeof postData.ContrType === 'undefined' ) { postData.ContrType = config.CONTRTYPE_SOFT; }
+    
     postData.CEGrantorId = postData.hasOwnProperty( "CEGrantorId" ) ? postData.CEGrantorId : config.EMPTY;
     postData.AccrualDate = postData.hasOwnProperty( "AccrualDate" ) ? postData.AccrualDate : config.EMPTY;
     postData.VestedPerc  = postData.hasOwnProperty( "VestedPerc" )  ? postData.VestedPerc  : 0.0;
@@ -302,6 +304,7 @@ async function rebuildPEQ( authData, link, oldPeq ) {
     postData.CEProjectId    = oldPeq.CEProjectId;
     postData.HostHolderId   = oldPeq.HostHolderId;
     postData.PeqType        = oldPeq.PeqType;
+    postData.ContrType      = oldPeq.ContrType;
     postData.Amount         = oldPeq.Amount;
     postData.HostRepoId     = oldPeq.HostRepoId;
     postData.HostProjectSub = [ link.hostProjectName, link.hostColumnName ];
@@ -349,7 +352,7 @@ async function recordPEQData( authData, pd, checkDup, specials ) {
     postData.CEProjectId    = pd.ceProjectId;
     postData.PEQId          = newPEQId;
     postData.HostHolderId   = pd.assignees;   // list of hostUserIds assigned
-    postData.PeqType        = pd.peqType;               
+    postData.PeqType        = pd.peqType;
     postData.Amount         = pd.peqValue;              
     postData.HostProjectSub = pd.projSub;               
     postData.HostRepoId     = pd.repoId;         

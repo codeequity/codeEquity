@@ -201,9 +201,13 @@ async function handler( authData, ceProjects, ghLinks, pd, action, tag, delayCou
 		// Check to see if this card was removed during split.
 		let newLinks = ghLinks.getLinks( authData, { "ceProjId": pd.ceProjectId, "hostUtility": cardId });
 		if( newLinks.length == 1 ) {
-		    
+
+		    console.log( "Got newLinks.", newLinks );
+			
 		    // newLink can come in with config.EMPTY col name, otherwise could avoid get card here
 		    newCard = await ghV2.getCard( authData, newLinks[0].hostCardId );
+
+		    console.log("XXX get card", newCard);
 		    
 		    assert( newCard !== -1 );
 		    console.log( ".. original card was removed by PNP.  Processing move for replacement card" );

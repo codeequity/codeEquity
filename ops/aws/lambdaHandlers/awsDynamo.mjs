@@ -325,7 +325,7 @@ async function getEntry( tableName, query ) {
 	props = ["CEProfileId"];
 	break;
     case "CEPEQs":
-	props = [ "PEQId", "Active", "CEGrantorId", "PeqType", "Amount", "CEProjectId", "HostRepoId", "HostIssueId", "HostIssueTitle" ];
+        props = [ "PEQId", "Active", "CEGrantorId", "PeqType", "ContrType", "Amount", "CEProjectId", "HostRepoId", "HostIssueId", "HostIssueTitle" ];
 	break;
     case "CEPEQActions":
 	props = [ "PEQActionId", "CEUID", "HostUserName", "CEProjectId", "Verb", "Action"];
@@ -380,7 +380,7 @@ async function getEntries( tableName, query ) {
     let props = [];
     switch( tableName ) {
     case "CEPEQs":
-	props = [ "PEQId", "Active", "CEGrantorId", "HostHolderId", "PeqType", "Amount", "CEProjectId", "HostRepoId", "HostIssueId", "HostIssueTitle" ];
+        props = [ "PEQId", "Active", "CEGrantorId", "HostHolderId", "PeqType", "ContrType", "Amount", "CEProjectId", "HostRepoId", "HostIssueId", "HostIssueTitle" ];
 	break;
     case "CEPEQActions":
 	props = [ "PEQActionId", "CEUID", "HostUserName", "CEProjectId", "Verb", "Action", "Subject", "Ingested", "Note"];
@@ -804,6 +804,7 @@ async function putPeq( newPEQ ) {
 	    "HostHolderId": newPEQ.HostHolderId,
 	    "CEGrantorId":  newPEQ.CEGrantorId,
 	    "PeqType":      newPEQ.PeqType,
+            "ContrType":    newPEQ.ContrType,
 	    "Amount":       newPEQ.Amount,
 	    "AccrualDate":  newPEQ.AccrualDate,
 	    "VestedPerc":   newPEQ.VestedPerc,
@@ -1166,7 +1167,7 @@ async function updatePEQ( pLink ) {
 
     
     // Only props that get updated
-    let props = [ "AccrualDate", "Active", "Amount", "CEGrantorId", "CEHolderId", "HostHolderId", "HostIssueId", "HostIssueTitle", "HostProjectSub", "PeqType", "VestedPerc" ];
+    let props = [ "AccrualDate", "Active", "Amount", "CEGrantorId", "CEHolderId", "HostHolderId", "HostIssueId", "HostIssueTitle", "HostProjectSub", "PeqType", "ContrType", "VestedPerc" ];
     let updateVals = buildUpdateParams( pLink, props );
     assert( updateVals.length == 2 );
 
